@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101018">
+<title>RAP PRACTICE STUDIO</title>
+<style>
+:root{color-scheme:dark;--bg:#101018;--panel:#1b1b27;--panel2:#242435;--line:#343448;--text:#f6f5fb;--muted:#aaa9bc;--accent:#b8ff4a;--pink:#ff5fa2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#292344 0,#101018 42%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+main{max-width:900px;margin:auto;padding:22px 16px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.logo{font-weight:900;letter-spacing:.12em;font-size:15px}.tag{font-size:11px;color:var(--accent);border:1px solid #66852f;padding:6px 9px;border-radius:20px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1;margin:8px 0 6px;font-weight:900;letter-spacing:-.04em} .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+.card{background:linear-gradient(145deg,#20202d,#181821);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 12px 30px #0003}
+h2{font-size:13px;letter-spacing:.12em;color:var(--muted);margin:0 0 14px}
+input,button{font:inherit}input[type=text],input[type=password],input[type=number]{width:100%;background:#11111a;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:13px;margin:5px 0 10px;outline:none}
+input:focus{border-color:var(--accent)}label{font-size:12px;color:var(--muted)}
+button{border:0;border-radius:11px;padding:12px 15px;background:var(--accent);color:#151515;font-weight:800;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.small{font-size:12px;color:var(--muted);line-height:1.6}.status{font-size:12px;color:var(--accent);min-height:18px;margin-top:8px}
+.song{display:flex;gap:14px;align-items:center}.art{width:76px;height:76px;border-radius:12px;background:linear-gradient(135deg,#3d315f,#a34b83);display:grid;place-items:center;font-size:28px;flex:none}.songtitle{font-size:19px;font-weight:800}.artist{color:var(--muted);font-size:13px;margin-top:4px}
+.lyrics{height:300px;overflow:auto;background:#101018;border:1px solid var(--line);border-radius:13px;padding:18px;text-align:center;scroll-behavior:smooth}
+.line{font-size:19px;line-height:1.65;color:#77768b;padding:8px 0;transition:.2s}.line.active{font-size:24px;color:var(--accent);font-weight:900;text-shadow:0 0 20px #b8ff4a33}
+.bpm{font-size:54px;font-weight:950;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}.unit{font-size:12px;color:var(--muted);letter-spacing:.15em}
+.meter{height:5px;background:#343448;border-radius:10px;overflow:hidden;margin:12px 0}.meter span{display:block;height:100%;width:0;background:var(--accent)}
+details summary{cursor:pointer;color:var(--muted);font-size:13px}.foot{font-size:11px;color:#858498;line-height:1.65;margin-top:20px}
+a{color:var(--accent)}.hidden{display:none!important}
+@media(min-width:700px){.cols{display:grid;grid-template-columns:1.1fr .9fr;gap:13px}.cols .card{margin:13px 0}}
+</style>
+<script src="https://js-cdn.music.apple.com/musickit/v1/musickit.js"></script>
+</head>
+<body><main>
+<div class="top"><div class="logo">🎤 RAP PRACTICE STUDIO</div><div class="tag">WEB EDITION · iPhone / PC</div></div>
+<h1>FIND YOUR FLOW.</h1><div class="sub">Apple Music playback · Auto lyrics search · BPM practice</div>
+
+<section class="card">
+<h2>01 / APPLE MUSIC CONNECTION</h2>
+<label>Apple Music Developer Token</label>
+<input id="token" type="password" placeholder="Developer Tokenを貼り付け">
+<div class="row"><button id="connect">Apple Musicに接続</button><button class="secondary" id="disconnect">切断</button></div>
+<div class="status" id="connection">未接続</div>
+<p class="small">MusicKit Webを利用します。Developer Tokenの発行とApple Musicの利用資格が必要です。トークンはこのページ内でのみ使用し、保存しません。</p>
+</section>
+
+<div class="cols">
+<section class="card">
+<h2>02 / SEARCH & PLAY</h2>
+<label>曲名・アーティスト名</label><input id="query" type="text" placeholder="例：BLACKPINK / DDU-DU DDU-DU">
+<button id="search" style="width:100%">Apple Musicで検索</button>
+<div id="results" class="small" style="margin-top:12px">検索結果がここに表示されます。</div>
+<div class="status" id="playstatus"></div>
+</section>
+<section class="card">
+<h2>NOW PLAYING</h2>
+<div class="song"><div class="art">♫</div><div><div class="songtitle" id="track">曲を選択してください</div><div class="artist" id="artist">Artist</div></div></div>
+<div class="row" style="margin-top:16px"><button class="secondary" id="prev">前へ</button><button id="toggle">再生 / 一時停止</button><button class="secondary" id="next">次へ</button></div>
+<div class="status" id="time">--:-- / --:--</div>
+</section>
+</div>
+
+<section class="card">
+<h2>03 / AUTO LYRICS</h2>
+<div class="row"><button id="getlyrics">この曲の歌詞を自動取得</button><button class="secondary" id="syncscroll">現在行に追従：ON</button></div>
+<div class="status" id="lyricstatus">曲を再生・選択すると歌詞を検索できます。</div>
+<div class="lyrics" id="lyrics"><div class="line">歌詞がここに表示されます</div><div class="small">同期歌詞が見つかった場合は再生位置に合わせてハイライトします。</div></div>
+</section>
+
+<div class="cols">
+<section class="card">
+<h2>04 / BPM DETECTOR</h2>
+<div class="bpm" id="bpm">--</div><div class="unit">BEATS PER MINUTE</div>
+<div class="meter"><span id="meter"></span></div>
+<div class="row" style="margin-top:12px"><button id="listen">マイクでBPM測定</button><button class="secondary" id="stoplisten">停止</button></div>
+<p class="small">端末のマイクでスピーカーから流れる曲のビートを推定します。iPhoneではHTTPS接続とマイク許可が必要です。環境音・音量・曲調によって誤差が出ます。</p>
+<label>BPMを手動調整</label><div class="row"><input id="manualbpm" type="number" min="40" max="240" placeholder="例：92"><button class="secondary" id="setbpm">設定</button></div>
+</section>
+<section class="card">
+<h2>05 / METRONOME</h2>
+<div class="row"><div><div class="bpm" id="metronomevalue">90</div><div class="unit">TARGET BPM</div></div><div><label>練習テンポ</label><input id="tempo" type="number" min="40" max="240" value="90"></div></div>
+<div class="row"><button id="metrostart">メトロノーム開始</button><button class="secondary" id="metrostop">停止</button></div>
+<div class="row" style="margin-top:10px"><button class="secondary rate" data-rate=".5">0.5×</button><button class="secondary rate" data-rate=".75">0.75×</button><button class="secondary rate" data-rate="1">1×</button></div>
+<p class="small" id="barinfo">4拍子 · 1小節 約2.67秒（90 BPMの場合）</p>
+</section>
+</div>
+
+<details class="card"><summary>セットアップ・利用上の注意</summary>
+<p class="small">① Apple DeveloperでMusicKit用のMedia IDと秘密鍵を作成し、Developer Tokenを発行します。② HTTPSで公開したこのHTMLを開き、トークンを入力して接続します。③ Apple Musicアカウントの認証を許可します。<br><br>歌詞検索はLRCLIBの公開APIを利用します。登録状況により歌詞が見つからない曲があります。同期歌詞がない場合は通常歌詞を表示します。歌詞の取得・表示はサービス側の提供状況や利用条件に従います。<br><br>BPMはApple Musicの曲情報から直接取得しているわけではありません。マイク音声からの推定値です。</p>
+<p class="small"><a href="https://developer.apple.com/musickit/" target="_blank" rel="noopener">Apple MusicKit公式</a> · <a href="https://lrclib.net/docs" target="_blank" rel="noopener">LRCLIB API説明</a></p></details>
+<div class="foot">RAP PRACTICE STUDIO · 個人練習用プロトタイプ<br>Apple MusicはApple Inc.のサービスです。本ツールはApple公式アプリではありません。</div>
+</main>
+<script>
+let music=null, current=null, lyricsData=[], follow=true, raf=null, audioCtx=null, micStream=null, analyser=null, beatTimer=null, metroTimer=null, metroAudio=null, lastBeat=0, intervals=[], beatLevel=0;
+const $=id=>document.getElementById(id);
+function msg(id,s){$(id).textContent=s}
+function fmt(s){if(!Number.isFinite(s))return '--:--';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+async function connect(){
+ const token=$('token').value.trim(); if(!token){msg('connection','Developer Tokenを入力してください');return}
+ try{
+  if(!window.MusicKit)throw new Error('MusicKitを読み込めません。通信環境を確認してください。');
+  MusicKit.configure({developerToken:token, app:{name:'RAP PRACTICE STUDIO', build:'1.0.0'}, storefrontId:'jp'});
+  music=MusicKit.getInstance();
+  await music.authorize();
+  msg('connection','接続しました。曲を検索できます。');
+  music.addEventListener('nowPlayingItemDidChange',onTrackChange);
+  music.addEventListener('playbackTimeDidChange',updateTime);
+  if(music.nowPlayingItem)onTrackChange();
+ }catch(e){msg('connection','接続エラー：'+(e.message||e))}
+}
+async function search(){
+ if(!music){msg('playstatus','先にApple Musicへ接続してください');return}
+ const q=$('query').value.trim();if(!q)return;
+ msg('playstatus','検索中…');$('results').innerHTML='';
+ try{
+  const r=await music.api.search(q,{types:'songs',limit:12});
+  const items=r?.songs?.data||[];
+  if(!items.length){$('results').textContent='曲が見つかりませんでした';return}
+  items.forEach(song=>{
+   const b=document.createElement('button');b.className='secondary';b.style.cssText='display:block;width:100%;text-align:left;margin:6px 0';
+   b.textContent=song.attributes.name+' — '+song.attributes.artistName;
+   b.onclick=()=>playSong(song);$('results').appendChild(b);
+  });
+  msg('playstatus',items.length+'曲見つかりました');
+ }catch(e){msg('playstatus','検索エラー：'+e.message)}
+}
+async function playSong(song){
+ try{await music.setQueue({song:song.id});await music.play();current=song;onTrackChange();msg('playstatus','再生中');}
+ catch(e){msg('playstatus','再生できません：'+e.message)}
+}
+function onTrackChange(){
+ const item=music?.nowPlayingItem;if(!item)return;
+ const a=item.attributes||item;
+ current={id:item.id,attributes:a};
+ $('track').textContent=a.name||'Unknown';$('artist').textContent=a.artistName||'';
+ getLyrics();
+}
+function updateTime(){
+ if(!music)return;
+ const p=music.player;msg('time',fmt(p.currentPlaybackTime)+' / '+fmt(p.currentPlaybackDuration));
+ if(lyricsData.length&&follow)highlight(p.currentPlaybackTime);
+}
+async function getLyrics(){
+ const a=current?.attributes;if(!a)return;
+ msg('lyricstatus','歌詞を検索中…');$('lyrics').innerHTML='';
+ const params=new URLSearchParams({track_name:a.name||'',artist_name:a.artistName||''});
+ if(a.albumName)params.set('album_name',a.albumName);
+ if(a.durationInMillis)params.set('duration',String(Math.round(a.durationInMillis/1000)));
+ else if(a.durationInSeconds)params.set('duration',String(Math.round(a.durationInSeconds)));
+ try{
+  let res=await fetch('https://lrclib.net/api/get?'+params.toString());
+  let data;
+  if(res.ok)data=await res.json();
+  else{
+   const q=new URLSearchParams({track_name:a.name||'',artist_name:a.artistName||''});
+   const sr=await fetch('https://lrclib.net/api/search?'+q.toString());
+   const arr=sr.ok?await sr.json():[];data=arr[0];
+  }
+  if(!data)throw new Error('歌詞が見つかりませんでした');
+  lyricsData=parseLyrics(data.syncedLyrics||'');
+  if(lyricsData.length){renderLyrics(lyricsData);msg('lyricstatus','同期歌詞を取得しました');}
+  else if(data.plainLyrics){lyricsData=data.plainLyrics.split(/\r?\n/).map((t,i)=>({time:null,text:t}));renderLyrics(lyricsData);msg('lyricstatus','通常歌詞を取得しました（再生位置との同期なし）');}
+  else throw new Error('表示できる歌詞がありません');
+ }catch(e){msg('lyricstatus',e.message+'。曲名・アーティスト名で別途検索するか、対応曲をお試しください');}
+}
+function parseLyrics(s){return s.split(/\r?\n/).map(line=>{const m=line.match(/^\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\]\s*(.*)$/);if(!m)return null;return{time:Number(m[1])*60+Number(m[2])+Number('0.'+(m[3]||'0')),text:m[4]}}).filter(x=>x&&x.text.trim())}
+function renderLyrics(lines){$('lyrics').innerHTML='';lines.forEach((l,i)=>{const d=document.createElement('div');d.className='line';d.textContent=l.text;d.dataset.i=i;$('lyrics').appendChild(d)})}
+function highlight(t){let idx=-1;for(let i=0;i<lyricsData.length;i++){if(lyricsData[i].time!=null&&lyricsData[i].time<=t)idx=i}if(idx<0)return;document.querySelectorAll('.line').forEach((el,i)=>el.classList.toggle('active',i===idx));const active=document.querySelector('.line.active');if(active&&follow)active.scrollIntoView({block:'center',behavior:'smooth'})}
+$('connect').onclick=connect;$('disconnect').onclick=async()=>{try{await music?.unauthorize()}catch(e){}music=null;msg('connection','切断しました')};
+$('search').onclick=search;$('query').onkeydown=e=>{if(e.key==='Enter')search()};$('getlyrics').onclick=getLyrics;
+$('syncscroll').onclick=()=>{follow=!follow;$('syncscroll').textContent='現在行に追従：'+(follow?'ON':'OFF')};
+$('toggle').onclick=()=>{if(!music)return;music.player.isPlaying?music.pause():music.play()};
+$('next').onclick=()=>music?.skipToNextItem();$('prev').onclick=()=>music?.skipToPreviousItem();
+function setBpm(v){v=Math.max(40,Math.min(240,Number(v)||90));$('bpm').textContent=Math.round(v);$('tempo').value=Math.round(v);$('metronomevalue').textContent=Math.round(v);$('barinfo').textContent='4拍子 · 1小節 約'+(240/v).toFixed(2)+'秒（'+Math.round(v)+' BPM）'}
+$('setbpm').onclick=()=>setBpm($('manualbpm').value);
+$('tempo').oninput=()=>{$('metronomevalue').textContent=$('tempo').value;$('barinfo').textContent='4拍子 · 1小節 約'+(240/Number($('tempo').value)).toFixed(2)+'秒'};
+document.querySelectorAll('.rate').forEach(b=>b.onclick=()=>{let base=Number($('bpm').textContent)||90;let v=base*Number(b.dataset.rate);$('tempo').value=Math.round(v);$('metronomevalue').textContent=Math.round(v);$('barinfo').textContent=b.dataset.rate+'× · 目標 '+Math.round(v)+' BPM · 1小節 '+(240/v).toFixed(2)+'秒'});
+function clickSound(accent=false){if(!metroAudio)return;const o=metroAudio.createOscillator(),g=metroAudio.createGain();o.frequency.value=accent?1300:850;g.gain.setValueAtTime(.0001,metroAudio.currentTime);g.gain.exponentialRampToValueAtTime(.22,metroAudio.currentTime+.008);g.gain.exponentialRampToValueAtTime(.0001,metroAudio.currentTime+.09);o.connect(g);g.connect(metroAudio.destination);o.start();o.stop(metroAudio.currentTime+.1)}
+$('metrostart').onclick=async()=>{metroAudio=metroAudio||new(window.AudioContext||window.webkitAudioContext)();await metroAudio.resume();clearInterval(metroTimer);let n=0;const bpm=Math.max(40,Math.min(240,Number($('tempo').value)||90));metroTimer=setInterval(()=>clickSound(n++%4===0),60000/bpm);clickSound(true)};
+$('metrostop').onclick=()=>clearInterval(metroTimer);
+$('listen').onclick=async()=>{
+ try{
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();
+  const src=audioCtx.createMediaStreamSource(micStream);analyser=audioCtx.createAnalyser();analyser.fftSize=2048;src.connect(analyser);
+  const data=new Uint8Array(analyser.fftSize);lastBeat=0;intervals=[];beatLevel=0;
+  const loop=()=>{
+   analyser.getByteTimeDomainData(data);let sum=0;for(let i=0;i<data.length;i++){let x=(data[i]-128)/128;sum+=x*x}
+   let rms=Math.sqrt(sum/data.length);$('meter').style.width=Math.min(100,rms*500)+'%';
+   const now=performance.now();
+   if(rms>.055&&now-lastBeat>280){
+    if(lastBeat){let d=now-lastBeat;if(d>300&&d<1300){intervals.push(d);if(intervals.length>12)intervals.shift();let avg=intervals.reduce((a,b)=>a+b,0)/intervals.length;let bpm=60000/avg;while(bpm<65)bpm*=2;while(bpm>190)bpm/=2;if(intervals.length>=3)setBpm(Math.round(bpm))}}
+    lastBeat=now;
+   }
+   raf=requestAnimationFrame(loop);
+  };loop();msg('lyricstatus','マイク測定中：曲の音がマイクに入るようにしてください');
+ }catch(e){msg('lyricstatus','マイクを使用できません：'+e.message+'（HTTPSで開き、許可してください）')}
+};
+$('stoplisten').onclick=()=>{cancelAnimationFrame(raf);micStream?.getTracks().forEach(t=>t.stop());audioCtx?.close();$('meter').style.width='0%';msg('lyricstatus','BPM測定を停止しました')};
+</script></body></html>
