@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101018"><title>RAP PRACTICE STUDIO FREE</title>
+<style>
+:root{color-scheme:dark;--bg:#101018;--panel:#20202d;--line:#38384c;--text:#f6f5fb;--muted:#aaa9bc;--accent:#b8ff4a;--purple:#c4a8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#292344,#101018 45%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}main{max-width:900px;margin:auto;padding:22px 16px 55px}
+.top,.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}.logo{font-weight:900;letter-spacing:.12em}.tag{font-size:11px;color:var(--accent);border:1px solid #66852f;padding:6px 9px;border-radius:20px}
+h1{font-size:clamp(28px,6vw,44px);margin:24px 0 5px;letter-spacing:-.04em}.sub,.small{color:var(--muted);font-size:12px;line-height:1.65}.sub{margin-bottom:20px}
+.card{background:linear-gradient(145deg,#20202d,#181821);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 12px 30px #0003}h2{font-size:13px;letter-spacing:.12em;color:var(--muted);margin:0 0 14px}
+label{font-size:12px;color:var(--muted)}input{width:100%;background:#11111a;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:13px;margin:5px 0 10px;font:inherit}button{border:0;border-radius:11px;padding:12px 15px;background:var(--accent);color:#151515;font:inherit;font-weight:800;cursor:pointer;flex:1}button.secondary{background:#29293a;color:var(--text);border:1px solid var(--line)}.status{font-size:12px;color:var(--accent);min-height:18px;margin-top:8px}
+.song{display:flex;align-items:center;gap:14px}.art{width:70px;height:70px;border-radius:12px;background:linear-gradient(135deg,#3d315f,#a34b83);display:grid;place-items:center;font-size:28px}.songtitle{font-size:19px;font-weight:800}.artist{font-size:13px;color:var(--muted);margin-top:4px}
+.lyrics{height:320px;overflow:auto;background:#101018;border:1px solid var(--line);border-radius:13px;padding:16px;text-align:center}.line{font-size:19px;line-height:1.65;color:#77768b;padding:8px 0}.reading{display:block;font-size:12px;color:var(--purple);font-weight:650;margin-top:3px}.reading.hide{display:none}.bpm{font-size:54px;line-height:1;color:var(--accent);font-weight:950}.unit{font-size:11px;color:var(--muted);letter-spacing:.15em}.meter{height:5px;background:#38384c;border-radius:9px;overflow:hidden;margin:12px 0}.meter span{display:block;width:0;height:100%;background:var(--accent)}details summary{cursor:pointer;color:var(--muted);font-size:13px}.foot{font-size:11px;color:#858498;line-height:1.6;margin-top:20px}
+@media(min-width:700px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:13px}.cols .card{margin:13px 0}}
+</style></head><body><main>
+<div class="top"><div class="logo">🎤 RAP PRACTICE STUDIO</div><div class="tag">FREE EDITION</div></div>
+<h1>FIND YOUR FLOW.</h1><div class="sub">Lyrics search · Korean reading · BPM detector · Metronome</div>
+<section class="card"><h2>01 / TRACK SEARCH</h2><label>曲名</label><input id="trackInput" placeholder="例：DDU-DU DDU-DU"><label>アーティスト名</label><input id="artistInput" placeholder="例：BLACKPINK"><div class="row"><button id="searchLyrics">歌詞を自動検索</button><button class="secondary" id="clearTrack">クリア</button></div><div class="status" id="searchStatus">曲名とアーティスト名を入力してください。</div><p class="small">Apple MusicアカウントやDeveloper Tokenは不要。Apple Musicアプリで曲を再生しながら、このページで曲名を入力して使えます。</p></section>
+<section class="card"><h2>02 / NOW PRACTICING</h2><div class="song"><div class="art">♫</div><div><div class="songtitle" id="track">曲を検索してください</div><div class="artist" id="artist">Artist</div></div></div><p class="small">このページからApple Musicの再生状態や再生位置は取得しません。歌詞の手動スクロールと練習機能を利用できます。</p></section>
+<section class="card"><h2>03 / LYRICS & KOREAN READING</h2><div class="row"><button class="secondary" id="readingToggle">韓国語の読み仮名：ON</button><button class="secondary" id="clearLyrics">歌詞を消去</button></div><div class="status" id="lyricStatus">検索した歌詞がここに表示されます。</div><div class="lyrics" id="lyrics"><div class="line">歌詞がここに表示されます</div></div></section>
+<div class="cols">
+<section class="card"><h2>04 / BPM DETECTOR</h2><div class="bpm" id="bpm">--</div><div class="unit">ESTIMATED BEATS PER MINUTE</div><div class="meter"><span id="meter"></span></div><div class="row" style="margin-top:12px"><button id="listen">マイクでBPM測定</button><button class="secondary" id="stopListen">停止</button></div><p class="small">スピーカーの音をマイクで拾ってBPMを推定します。HTTPS接続とマイク許可が必要。音量や環境音で誤差が出ます。</p><label>手動BPM設定</label><div class="row"><input id="manualBpm" type="number" min="40" max="240" placeholder="例：92"><button class="secondary" id="setBpm">設定</button></div><div class="row"><button class="secondary" id="tapBpm">タップでBPM測定</button><button class="secondary" id="resetTap">リセット</button></div></section>
+<section class="card"><h2>05 / METRONOME</h2><div class="row"><div><div class="bpm" id="metroValue">90</div><div class="unit">TARGET BPM</div></div><div style="flex:1"><label>練習テンポ</label><input id="tempo" type="number" min="40" max="240" value="90"></div></div><div class="row"><button id="metroStart">開始</button><button class="secondary" id="metroStop">停止</button></div><div class="row" style="margin-top:10px"><button class="secondary rate" data-rate=".5">0.5×</button><button class="secondary rate" data-rate=".75">0.75×</button><button class="secondary rate" data-rate="1">1×</button></div><div class="row" style="margin-top:10px"><button class="secondary" id="bar4">4小節カウント</button><button class="secondary" id="bar8">8小節カウント</button></div><div class="status" id="barStatus">4拍子で練習できます。</div><p class="small" id="barInfo">4拍子 · 1小節 約2.67秒（90 BPM）</p></section></div>
+<details class="card"><summary>無料版の仕様・注意点</summary><p class="small">歌詞検索はLRCLIBの公開APIを利用します。全曲の歌詞が見つかるわけではありません。同期歌詞があってもApple Musicの再生位置とは自動同期しません。通常歌詞は手動スクロールです。韓国語の読み仮名は標準発音変換エンジンを優先し、読み込みに失敗した場合も簡易カタカナを表示します。簡易表示では連音化・濃音化などを反映しません。BPMはマイク音声からの推定値です。このHTML自体は音源を再生・取得しません。</p><a href="https://lrclib.net/docs" target="_blank" rel="noopener">LRCLIB API説明</a></details>
+<div class="foot">RAP PRACTICE STUDIO FREE · iPhone / PC対応<br>Apple Developer Program・Developer Token不要</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let lyricsData=[],showReading=true,ctx=null,stream=null,analyser=null,raf=null,lastBeat=0,intervals=[],metroTimer=null,metroCtx=null,taps=[];
+let koreanG2p=null;
+async function hangulToKana(s){
+ // Prefer the G2P engine. If its CDN/module fails, still show a clearly-labelled rough kana guide.
+ let pronounced=s, usedFallback=false;
+ try{
+  if(!koreanG2p){
+   const mod=await import('https://esm.sh/korean-pronunciation@1.0.1?bundle');
+   const G2pClass=mod.G2p || (mod.default && mod.default.G2p);
+   if(typeof G2pClass!=='function') throw new Error('G2p export not found');
+   koreanG2p=new G2pClass();
+  }
+  pronounced=koreanG2p.convert(s);
+  if(typeof pronounced!=='string' || !pronounced) throw new Error('G2p conversion failed');
+ }catch(err){
+  console.warn('Korean G2P unavailable; using rough kana fallback:',err);
+  usedFallback=true;
+  pronounced=s;
+ }
+ const onsetMap={'ㄱ':'カ','ㄲ':'ッカ','ㅋ':'カ','ㄴ':'ナ','ㄷ':'タ','ㄸ':'ッタ','ㄹ':'ラ','ㅁ':'マ','ㅂ':'パ','ㅃ':'ッパ','ㅍ':'パ','ㅅ':'サ','ㅆ':'ッサ','ㅇ':'','ㅈ':'チャ','ㅉ':'ッチャ','ㅊ':'チャ','ㅎ':'ハ'};
+ const vowelMap=['ア','エ','ヤ','イェ','オ','エ','ヨ','ヨ','オ','ワ','ウェ','ウェ','ウェ','ヨ','ウ','ウォ','ウェ','ウィ','ユ','ウ','ウィ'];
+ const finalMap={'ㄱ':'ク','ㄲ':'ッ','ㅋ':'ク','ㄴ':'ン','ㄷ':'ッ','ㅅ':'ッ','ㅆ':'ッ','ㅈ':'ッ','ㅊ':'ッ','ㅌ':'ッ','ㅎ':'ッ','ㄹ':'ル','ㅁ':'ム','ㅂ':'プ','ㅍ':'プ','ㅇ':'ン'};
+ let out='';
+ for(const ch of pronounced){
+  const code=ch.charCodeAt(0);
+  if(code>=0xAC00&&code<=0xD7A3){
+   const n=code-0xAC00, ini=Math.floor(n/588), v=Math.floor((n%588)/28), fin=n%28;
+   const onset=['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'][ini];
+   out+=(onsetMap[onset]||'')+(vowelMap[v]||'')+(fin?finalMap[['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'][fin]]||'':'');
+  }else out+=ch;
+ }
+ return {kana:out,phonetic:pronounced,fallback:usedFallback};
+}
+function render(lines){$('lyrics').innerHTML='';lines.forEach(x=>{let d=document.createElement('div');d.className='line';let t=document.createElement('span');t.textContent=x.text;d.append(t);if(/[가-힣]/.test(x.text)){let r=document.createElement('span');r.className='reading'+(showReading?'':' hide');r.textContent='読み仮名を準備中…';d.append(r);hangulToKana(x.text).then(v=>{r.textContent=v.kana+(v.fallback?'（簡易読み・発音変化は未反映）':'（発音：'+v.phonetic+'）')}).catch(()=>{r.textContent='読み仮名を取得できませんでした'})}$('lyrics').append(d)})}
+function parse(s){return s.split(/\r?\n/).map(l=>{let m=l.match(/^\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\]\s*(.*)$/);return m?{time:+m[1]*60+(+m[2])+(+'0.'+(m[3]||'0')),text:m[4]}:null}).filter(x=>x&&x.text.trim())}
+async function search(){let track=$('trackInput').value.trim(),artist=$('artistInput').value.trim();if(!track||!artist){$('searchStatus').textContent='曲名とアーティスト名を入力してください';return}$('track').textContent=track;$('artist').textContent=artist;$('searchStatus').textContent='検索中…';$('lyricStatus').textContent='歌詞を検索しています…';let q=new URLSearchParams({track_name:track,artist_name:artist});try{let r=await fetch('https://lrclib.net/api/get?'+q);let data;if(r.ok)data=await r.json();else{let sr=await fetch('https://lrclib.net/api/search?'+q);let a=sr.ok?await sr.json():[];data=a[0]}if(!data)throw Error('歌詞が見つかりませんでした。曲名・アーティスト名を確認してください');lyricsData=parse(data.syncedLyrics||'');if(lyricsData.length){render(lyricsData);$('lyricStatus').textContent='同期歌詞を取得しました（再生位置との自動同期なし）'}else if(data.plainLyrics){lyricsData=data.plainLyrics.split(/\r?\n/).map(text=>({time:null,text}));render(lyricsData);$('lyricStatus').textContent='通常歌詞を取得しました'}else throw Error('表示できる歌詞がありません');$('searchStatus').textContent='歌詞を取得しました'}catch(e){$('searchStatus').textContent=e.message;$('lyricStatus').textContent='別の曲名表記でも試してください'}}
+$('searchLyrics').onclick=search;$('trackInput').onkeydown=e=>{if(e.key==='Enter')search()};$('artistInput').onkeydown=e=>{if(e.key==='Enter')search()};$('clearTrack').onclick=()=>{$('trackInput').value='';$('artistInput').value='';$('track').textContent='曲を検索してください';$('artist').textContent='Artist';$('searchStatus').textContent='入力をクリアしました'};$('clearLyrics').onclick=()=>{lyricsData=[];$('lyrics').innerHTML='';$('lyricStatus').textContent='歌詞を消去しました'};
+$('readingToggle').onclick=()=>{showReading=!showReading;document.querySelectorAll('.reading').forEach(x=>x.classList.toggle('hide',!showReading));$('readingToggle').textContent='韓国語の読み仮名：'+(showReading?'ON':'OFF')};
+function setBpm(v){v=Math.max(40,Math.min(240,+v||90));$('bpm').textContent=Math.round(v);$('tempo').value=Math.round(v);$('metroValue').textContent=Math.round(v);$('barInfo').textContent='4拍子 · 1小節 約'+(240/v).toFixed(2)+'秒（'+Math.round(v)+' BPM）'}$('setBpm').onclick=()=>setBpm($('manualBpm').value);$('tempo').oninput=()=>{$('metroValue').textContent=$('tempo').value;$('barInfo').textContent='4拍子 · 1小節 約'+(240/(+$('tempo').value||90)).toFixed(2)+'秒'};
+document.querySelectorAll('.rate').forEach(b=>b.onclick=()=>{let v=(+$('bpm').textContent||90)*(+b.dataset.rate);$('tempo').value=Math.round(v);$('metroValue').textContent=Math.round(v);$('barInfo').textContent=b.dataset.rate+'× · '+Math.round(v)+' BPM · 1小節 '+(240/v).toFixed(2)+'秒'});
+function beep(accent){if(!metroCtx)return;let o=metroCtx.createOscillator(),g=metroCtx.createGain();o.frequency.value=accent?1300:850;g.gain.setValueAtTime(.0001,metroCtx.currentTime);g.gain.exponentialRampToValueAtTime(.2,metroCtx.currentTime+.008);g.gain.exponentialRampToValueAtTime(.0001,metroCtx.currentTime+.09);o.connect(g);g.connect(metroCtx.destination);o.start();o.stop(metroCtx.currentTime+.1)}
+function stopMetro(){clearInterval(metroTimer);metroTimer=null}function startMetro(max=Infinity){metroCtx=metroCtx||new(window.AudioContext||window.webkitAudioContext)();metroCtx.resume();stopMetro();let n=0,bpm=Math.max(40,Math.min(240,+$('tempo').value||90));function tick(){if(n>=max){stopMetro();$('barStatus').textContent='カウント終了！';return}beep(n%4===0);n++;if(max!==Infinity)$('barStatus').textContent=Math.ceil(n/4)+' / '+max/4+' 小節'}tick();metroTimer=setInterval(tick,60000/bpm)}
+$('metroStart').onclick=()=>{startMetro();$('barStatus').textContent='メトロノーム再生中'};$('metroStop').onclick=()=>{stopMetro();$('barStatus').textContent='停止しました'};$('bar4').onclick=()=>startMetro(16);$('bar8').onclick=()=>startMetro(32);
+$('tapBpm').onclick=()=>{let n=performance.now();taps.push(n);if(taps.length>7)taps.shift();if(taps.length>=3){let ds=taps.slice(1).map((x,i)=>x-taps[i]);setBpm(60000/(ds.reduce((a,b)=>a+b,0)/ds.length))}};$('resetTap').onclick=()=>{taps=[];$('barStatus').textContent='タップ測定をリセットしました'};
+$('listen').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});ctx=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();let src=ctx.createMediaStreamSource(stream);analyser=ctx.createAnalyser();analyser.fftSize=2048;src.connect(analyser);let data=new Uint8Array(analyser.fftSize);lastBeat=0;intervals=[];function loop(){analyser.getByteTimeDomainData(data);let sum=0;for(let x of data){let z=(x-128)/128;sum+=z*z}let rms=Math.sqrt(sum/data.length);$('meter').style.width=Math.min(100,rms*500)+'%';let now=performance.now();if(rms>.055&&now-lastBeat>280){if(lastBeat){let d=now-lastBeat;if(d>300&&d<1300){intervals.push(d);if(intervals.length>12)intervals.shift();let avg=intervals.reduce((a,b)=>a+b,0)/intervals.length,bpm=60000/avg;while(bpm<65)bpm*=2;while(bpm>190)bpm/=2;if(intervals.length>=3)setBpm(bpm)}}lastBeat=now}raf=requestAnimationFrame(loop)}loop();$('lyricStatus').textContent='マイク測定中：スピーカーの音をマイクに入れてください'}catch(e){$('lyricStatus').textContent='マイクを使えません：'+e.message+'（HTTPSとマイク許可を確認）'}};
+$('stopListen').onclick=()=>{cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());ctx?.close();$('meter').style.width='0%';$('lyricStatus').textContent='BPM測定を停止しました'};
+</script></body></html>
